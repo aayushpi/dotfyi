@@ -14,7 +14,6 @@ export function SignoffLink({ className = '' }) {
   const [index, setIndex] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [shuffles, setShuffles] = useState(0); // keys the enter animation
-  const [turns, setTurns] = useState(0); // icon keeps turning the same way
   const timer = useRef(null);
 
   useEffect(() => {
@@ -23,7 +22,6 @@ export function SignoffLink({ className = '' }) {
   }, []);
 
   function shuffle() {
-    setTurns((t) => t + 1);
     if (leaving) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) {
@@ -60,10 +58,7 @@ export function SignoffLink({ className = '' }) {
           aria-label="Shuffle to another story"
           title="Shuffle"
         >
-          <svg
-            className="transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none"
-            style={{ transform: `rotate(${turns * 180}deg)` }}
-            width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m18 14 4 4-4 4" />
             <path d="m18 2 4 4-4 4" />
             <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22" />
