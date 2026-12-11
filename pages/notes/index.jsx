@@ -27,7 +27,7 @@ export default function NotesIndex({ notes }) {
         {notes.length === 0 ? (
           <p className="text-ink-muted pt-16">Nothing here yet.</p>
         ) : (
-          <div className="border-b border-border-subtle">
+          <div>
             {notes.map((note) => (
               <NoteRow key={note.slug} note={note} />
             ))}
