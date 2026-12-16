@@ -48,7 +48,6 @@ function measure(root, story) {
 
 export default function ProjectMockup({ story, href }) {
   const beats = useMemo(() => storyBeats(story), [story]);
-  const viewStarts = useMemo(() => beats.flatMap((b, i) => (b.kind === 'view' ? [i] : [])), [beats]);
   const rootRef = useRef(null);
   const mountRef = useRef(null);
   const animRef = useRef(null);
@@ -57,6 +56,8 @@ export default function ProjectMockup({ story, href }) {
   const startedRef = useRef(false);
   const stepRef = useRef(0);
   const [step, setStep] = useState(0);
+  const [pressed, setPressed] = useState(null); // 'left' | 'right' while an arrow key presses its keycap
+  const pressTimer = useRef(null);
   const [layout, setLayout] = useState(null);
   const [theme, setTheme] = useState(null);
 
@@ -206,12 +207,34 @@ export default function ProjectMockup({ story, href }) {
       if (!mine) return;
       e.preventDefault();
       goToRef.current(stepRef.current + (e.key === 'ArrowRight' ? 1 : -1));
+      // Press the matching key on screen.
+      setPressed(e.key === 'ArrowRight' ? 'right' : 'left');
+      clearTimeout(pressTimer.current);
+      pressTimer.current = setTimeout(() => setPressed(null), 140);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      clearTimeout(pressTimer.current);
+    };
   }, []);
 
   const beat = beats[step];
+  const showShot = beat.kind === 'full';
+  // Where the screenshot sits: its box in the story's units, scaled to the
+  // drawing as drawn.
+  const shot = useMemo(() => {
+    if (!story.screenshot || !layout) return null;
+    const [fx, fy, fw] = story.frame ?? [0, 0, story.size.w, story.size.h];
+    const k = layout.w / fw;
+    const [x, y, w, h] = story.screenshot.box;
+    const r = (story.screenshot.radius ?? [0, 0, 0, 0]).map((v) => `${v * k}px`).join(' ');
+    return {
+      src: story.screenshot.src,
+      alt: story.screenshot.alt,
+      style: { left: (x - fx) * k, top: (y - fy) * k, width: w * k, height: h * k, borderRadius: r },
+    };
+  }, [story, layout]);
   const wide = layout?.wide ?? true;
   const figureStyle = layout
     ? wide
@@ -229,7 +252,6 @@ export default function ProjectMockup({ story, href }) {
       style={layout?.wide ? { minHeight: Math.max(0, layout.h + layout.top - 4) } : undefined}
     >
       <div
-        aria-hidden="true"
         className="overflow-hidden bg-bg z-10 pointer-events-none"
         style={{
           ...figureStyle,
@@ -240,15 +262,33 @@ export default function ProjectMockup({ story, href }) {
         }}
       >
         <div
-          ref={mountRef}
-          className="absolute top-0 text-ink"
+          className="absolute top-0"
           style={{ width: layout?.w, height: layout?.h, left: wide ? 0 : -(layout ? (layout.w - layout.shown) / 2 : 0) }}
-        />
+        >
+          <div ref={mountRef} aria-hidden="true" className="absolute inset-0 text-ink" />
+          {shot && (
+            // The real app, laid exactly over its drawing once the last step has
+            // zoomed back out to the whole screen.
+            <img
+              src={shot.src}
+              alt={shot.alt}
+              aria-hidden={!showShot}
+              loading="lazy"
+              decoding="async"
+              className="absolute max-w-none motion-safe:transition-opacity motion-safe:duration-700"
+              style={{
+                ...shot.style,
+                opacity: showShot ? 1 : 0,
+                transitionDelay: showShot ? '650ms' : '0ms',
+              }}
+            />
+          )}
+        </div>
       </div>
 
       <div className={wide ? '' : 'mt-4'}>
         <p className="m-0 mb-2 font-mono text-[11px] leading-4 uppercase tracking-[0.08em]">
-          {story.label} · {beat.kind === 'full' ? 'Full view' : `View ${beat.vi + 1} of ${story.views.length}`}
+          {story.label} · {beat.kind === 'full' ? (story.screenshot ? 'The real thing' : 'Full view') : `View ${beat.vi + 1} of ${story.views.length}`}
         </p>
         <div aria-live="polite" className="min-h-[8.5rem]">
           {beat.kind === 'view' && (
@@ -289,50 +329,34 @@ export default function ProjectMockup({ story, href }) {
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-[0.08em]">
-          <div className="flex items-center gap-1.5">
-            <StepButton label="Previous step" disabled={step === 0} onClick={() => goTo(step - 1)}>←</StepButton>
-            <StepButton label="Next step" disabled={step === beats.length - 1} onClick={() => goTo(step + 1)}>→</StepButton>
-            <span className="ml-1.5 tabular-nums" aria-hidden="true">
-              {String(step + 1).padStart(2, '0')} / {String(beats.length).padStart(2, '0')}
-            </span>
-          </div>
-          <nav aria-label={`${story.name} views`} className="flex gap-1">
-            {story.views.map((view, vi) => (
-              <button
-                key={view.title}
-                type="button"
-                onClick={() => goTo(viewStarts[vi])}
-                aria-current={vi === beat.vi ? 'step' : undefined}
-                title={view.title}
-                className={`min-w-[24px] h-6 px-1.5 rounded-sm border font-mono text-[11px] cursor-pointer ${
-                  vi === beat.vi ? 'border-ink bg-ink text-bg' : 'border-border-subtle bg-transparent text-ink'
-                }`}
-              >
-                <span className="sr-only">{view.title}, view </span>
-                {String(vi + 1).padStart(2, '0')}
-              </button>
-            ))}
-          </nav>
+        <div className="mt-4 flex items-center gap-2">
+          <KeyCap label="Previous step" pressed={pressed === 'left'} disabled={step === 0} onClick={() => goTo(step - 1)}>←</KeyCap>
+          <KeyCap label="Next step" pressed={pressed === 'right'} disabled={step === beats.length - 1} onClick={() => goTo(step + 1)}>→</KeyCap>
         </div>
-        <p className="m-0 mt-2 font-mono text-[11px] leading-4 text-ink-muted hidden lg:block">
-          Use ← → to step through
-        </p>
       </div>
     </div>
   );
 }
 
-function StepButton({ label, disabled, onClick, children }) {
+// A keyboard key: the arrow keys press it too.
+function KeyCap({ label, pressed, disabled, onClick, children }) {
   return (
     <button
       type="button"
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="w-9 h-9 rounded-full border border-ink bg-transparent text-ink text-base leading-none cursor-pointer flex items-center justify-center transition-colors hover:bg-ink hover:text-bg disabled:opacity-30 disabled:cursor-default disabled:hover:bg-transparent disabled:hover:text-ink"
+      data-pressed={pressed || undefined}
+      className="group relative w-12 h-11 p-0 bg-transparent border-none cursor-pointer disabled:cursor-default disabled:opacity-35"
     >
-      <span aria-hidden="true">{children}</span>
+      {/* The key's side, then its top, which sinks when pressed. */}
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 top-[3px] rounded-[7px] bg-ink" />
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 bottom-[3px] rounded-[7px] border border-ink bg-bg text-ink font-sans text-[19px] leading-none flex items-center justify-center transition-transform duration-75 group-active:translate-y-[3px] group-data-[pressed]:translate-y-[3px] group-disabled:translate-y-0"
+      >
+        {children}
+      </span>
     </button>
   );
 }
