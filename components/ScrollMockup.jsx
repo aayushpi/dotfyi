@@ -100,8 +100,12 @@ export default function ScrollMockup({ story }) {
 
   return (
     <div className="relative mt-3">
-      <div ref={stageRef} className="sticky top-3 z-10 bg-bg pb-2">
-        <div className="blueprint-grid border border-border-subtle rounded-sm text-ink">
+      <div ref={stageRef} className="sticky top-0 z-10 bg-bg pt-3 pb-2">
+        {/* Capped at about half the screen's height, so the steps stay in view. */}
+        <div
+          className="blueprint-grid border border-border-subtle rounded-sm text-ink"
+          style={{ maxWidth: `calc(52vh * ${story.size.w / story.size.h})` }}
+        >
           <div
             ref={mountRef}
             aria-hidden="true"
