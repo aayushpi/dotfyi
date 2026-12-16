@@ -7,6 +7,8 @@
   --color-ink: #2c3e50;
   --color-border-subtle: rgba(44, 62, 80, 0.2);
   --color-ink-muted: #606b85;
+  --color-grid: rgba(44, 62, 80, 0.07);
+  --color-grid-major: rgba(44, 62, 80, 0.13);
 }
 
 html.dark {
@@ -14,6 +16,8 @@ html.dark {
   --color-ink: #fce2e0;
   --color-border-subtle: rgba(252, 226, 224, 0.2);
   --color-ink-muted: rgba(252, 226, 224, 0.6);
+  --color-grid: rgba(252, 226, 224, 0.07);
+  --color-grid-major: rgba(252, 226, 224, 0.14);
 }
 
 @layer base {
@@ -134,6 +138,22 @@ html.dark {
   }
   @media (prefers-reduced-motion: reduce) {
     .contact-fly { animation: contact-fade 250ms ease-out forwards; }
+  }
+
+  /* Blueprint mockups (see components/Blueprint). Graph paper behind the
+     drawing; strokes stay 1px however far the SVG is scaled. */
+  .blueprint-grid {
+    background-image:
+      linear-gradient(var(--color-grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid-major) 1px, transparent 1px),
+      linear-gradient(var(--color-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+    background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+    background-position: -1px -1px;
+  }
+
+  .blueprint-drawing :is(rect, line, polyline, path, circle) {
+    vector-effect: non-scaling-stroke;
   }
 
   .link-highlight {
