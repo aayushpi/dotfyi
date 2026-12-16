@@ -2,7 +2,10 @@ import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import LineArt from '../components/LineArt';
-import { CardiogramMockup, ElderDragonActuaryMockup, ScrycastMockup } from '../components/ProjectMockups';
+import ScrollMockup from '../components/ScrollMockup';
+import { cardiogram } from '../lib/mockups/cardiogram.story.mjs';
+import { eda } from '../lib/mockups/eda.story.mjs';
+import { scrycast } from '../lib/mockups/scrycast.story.mjs';
 import { useCoralSweep, sweepOnClick } from '../lib/sweep';
 
 function SectionRow({ children }) {
@@ -61,19 +64,19 @@ export default function HomePage() {
                   name: "Cardiogram",
                   desc: 'Real-time telemetry, visualization, and analysis of Formula One races.',
                   href: 'https://car-diogram.vercel.app/',
-                  Mockup: CardiogramMockup,
+                  story: cardiogram,
                 },
                 {
                   name: "Elder Dragon Actuary",
                   desc: 'Statistics and logs for your Commander games.',
                   href: 'https://gocommando.vercel.app/',
-                  Mockup: ElderDragonActuaryMockup,
+                  story: eda,
                 },
                 {
                   name: 'Scrycast',
                   desc: 'Search Scryfall and your personal MTG collection inside Raycast.',
                   href: 'https://www.raycast.com/aayushpi/scrycast',
-                  Mockup: ScrycastMockup,
+                  story: scrycast,
                 },
               ].map((p, i) => (
                 <div
@@ -90,7 +93,7 @@ export default function HomePage() {
                       </a>
                     </h3>
                     <p className="mb-2.5">{p.desc}</p>
-                    {p.Mockup && <p.Mockup />}
+                    {p.story && <ScrollMockup story={p.story} />}
                   </div>
                 </div>
               ))}

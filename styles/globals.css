@@ -140,8 +140,7 @@ html.dark {
     .contact-fly { animation: contact-fade 250ms ease-out forwards; }
   }
 
-  /* Blueprint mockups (see components/Blueprint). Graph paper behind the
-     drawing; strokes stay 1px however far the SVG is scaled. */
+  /* Graph paper behind the blueprint mockups (components/ScrollMockup). */
   .blueprint-grid {
     background-image:
       linear-gradient(var(--color-grid-major) 1px, transparent 1px),
@@ -150,10 +149,6 @@ html.dark {
       linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
     background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
     background-position: -1px -1px;
-  }
-
-  .blueprint-drawing :is(rect, line, polyline, path, circle) {
-    vector-effect: non-scaling-stroke;
   }
 
   .link-highlight {
