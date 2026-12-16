@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import LineArt from '../components/LineArt';
-import ScrollMockup from '../components/ScrollMockup';
+import ProjectMockup from '../components/ProjectMockup';
 import { cardiogram } from '../lib/mockups/cardiogram.story.mjs';
 import { eda } from '../lib/mockups/eda.story.mjs';
 import { scrycast } from '../lib/mockups/scrycast.story.mjs';
@@ -81,6 +81,7 @@ export default function HomePage() {
               ].map((p, i) => (
                 <div
                   key={p.href}
+                  data-project
                   className={`grid grid-cols-[22px_1fr] gap-3.5 py-[18px] ${i ? 'border-t border-border-subtle' : ''}`}
                 >
                   <span className="font-mono text-base font-semibold text-highlight leading-none pt-[5px] flex justify-center">
@@ -93,7 +94,7 @@ export default function HomePage() {
                       </a>
                     </h3>
                     <p className="mb-2.5">{p.desc}</p>
-                    {p.story && <ScrollMockup story={p.story} />}
+                    {p.story && <ProjectMockup story={p.story} />}
                   </div>
                 </div>
               ))}
