@@ -94,7 +94,7 @@ export default function HomePage() {
                       </a>
                     </h3>
                     <p className="mb-2.5">{p.desc}</p>
-                    {p.story && <ProjectMockup story={p.story} />}
+                    {p.story && <ProjectMockup story={p.story} href={p.href} />}
                   </div>
                 </div>
               ))}

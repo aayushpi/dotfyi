@@ -9,6 +9,7 @@ const BACK_SPEED = 2.2; // stepping back un-draws faster than drawing in
 // A blueprint mockup of a project that draws itself in, one step at a time.
 // The steps are the story's views and their features (lib/mockups/*.story.mjs);
 // the previous/next buttons and the left/right arrow keys move between them.
+// The last step pulls back to the whole screen and links to the app (`href`).
 //
 // On wide screens the drawing sits beside the text column, as large as the
 // screen allows, and runs off the right edge of the page. On narrow screens it
@@ -24,7 +25,8 @@ function measure(root, story) {
   const rect = root.getBoundingClientRect();
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
-  const aspect = story.size.w / story.size.h;
+  const [, , fw, fh] = story.frame ?? [0, 0, story.size.w, story.size.h];
+  const aspect = fw / fh;
   if (vw >= WIDE) {
     const item = root.closest('[data-project]') || root;
     const top = item.getBoundingClientRect().top - rect.top + 12;
@@ -44,7 +46,7 @@ function measure(root, story) {
   return { wide: false, left: -rect.left, shown: vw, w, h: w / aspect };
 }
 
-export default function ProjectMockup({ story }) {
+export default function ProjectMockup({ story, href }) {
   const beats = useMemo(() => storyBeats(story), [story]);
   const viewStarts = useMemo(() => beats.flatMap((b, i) => (b.kind === 'view' ? [i] : [])), [beats]);
   const rootRef = useRef(null);
@@ -246,15 +248,30 @@ export default function ProjectMockup({ story }) {
 
       <div className={wide ? '' : 'mt-4'}>
         <p className="m-0 mb-2 font-mono text-[11px] leading-4 uppercase tracking-[0.08em]">
-          {story.label} · View {beat.vi + 1} of {story.views.length}
+          {story.label} · {beat.kind === 'full' ? 'Full view' : `View ${beat.vi + 1} of ${story.views.length}`}
         </p>
         <div aria-live="polite" className="min-h-[8.5rem]">
-          {beat.kind === 'view' ? (
+          {beat.kind === 'view' && (
             <>
               <h4 className="font-serif font-black text-2xl leading-8 text-ink m-0 mb-2">{beat.view.title}</h4>
               <p className="m-0">{beat.view.summary}</p>
             </>
-          ) : (
+          )}
+          {beat.kind === 'full' && (
+            <>
+              <h4 className="font-serif font-black text-2xl leading-8 text-ink m-0 mb-2">{story.full.title}</h4>
+              <p className="m-0 mb-3">{story.full.note}</p>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-sans font-black text-lg leading-7"
+              >
+                {story.full.cta} <span aria-hidden="true">↗</span>
+              </a>
+            </>
+          )}
+          {beat.kind === 'feature' && (
             <div className="grid grid-cols-[20px_1fr] gap-2.5 items-start">
               <span
                 aria-hidden="true"
