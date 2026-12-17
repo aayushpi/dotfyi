@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildStory, storyBeats } from '../lib/mockups/lottie.mjs';
 
-const HIGHLIGHT = '#F98585';
-const MARKER_INK = '#2c3e50';
 const WIDE = 1024; // Tailwind's lg: the drawing sits beside the text column
 const BACK_SPEED = 2.2; // stepping back un-draws faster than drawing in
 
@@ -312,19 +310,10 @@ export default function ProjectMockup({ story, href }) {
             </>
           )}
           {beat.kind === 'feature' && (
-            <div className="grid grid-cols-[20px_1fr] gap-2.5 items-start">
-              <span
-                aria-hidden="true"
-                className="mt-[3px] w-[18px] h-[18px] rounded-full flex items-center justify-center font-mono text-[10px] font-semibold"
-                style={{ background: HIGHLIGHT, color: MARKER_INK }}
-              >
-                {beat.fi + 1}
-              </span>
-              <div>
-                <p className="m-0 mb-0.5 font-mono text-[11px] leading-4 uppercase tracking-[0.08em]">{beat.view.title}</p>
-                <h5 className="font-sans font-black text-base leading-6 text-ink m-0 mb-1">{beat.feature.title}</h5>
-                <p className="m-0 text-[16px] leading-[1.5]">{beat.feature.note}</p>
-              </div>
+            <div>
+              <p className="m-0 mb-0.5 font-mono text-[11px] leading-4 uppercase tracking-[0.08em]">{beat.view.title}</p>
+              <h5 className="font-sans font-black text-base leading-6 text-ink m-0 mb-1">{beat.feature.title}</h5>
+              <p className="m-0 text-[16px] leading-[1.5]">{beat.feature.note}</p>
             </div>
           )}
         </div>
