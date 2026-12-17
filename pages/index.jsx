@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import LineArt from '../components/LineArt';
+import ProjectMockup from '../components/ProjectMockup';
+import { cardiogram } from '../lib/mockups/cardiogram.story.mjs';
+import { eda } from '../lib/mockups/eda.story.mjs';
+import { scrycast } from '../lib/mockups/scrycast.story.mjs';
 import { useCoralSweep, sweepOnClick } from '../lib/sweep';
 
 function SectionRow({ children }) {
@@ -22,6 +26,93 @@ function ExpandableSection({ title, children }) {
       </button>
       {expanded && <div className="mt-6">{children}</div>}
     </SectionRow>
+  );
+}
+
+const PROJECTS = [
+  {
+    name: "Cardiogram",
+    desc: 'Real-time telemetry, visualization, and analysis of Formula One races.',
+    href: 'https://car-diogram.vercel.app/',
+    story: cardiogram,
+  },
+  {
+    name: "Elder Dragon Actuary",
+    desc: 'Statistics and logs for your Commander games.',
+    href: 'https://gocommando.vercel.app/',
+    story: eda,
+  },
+  {
+    name: 'Scrycast',
+    desc: 'Search Scryfall and your personal MTG collection inside Raycast.',
+    href: 'https://www.raycast.com/aayushpi/scrycast',
+    story: scrycast,
+  },
+];
+
+// One project open at a time: its mockup shows under its description.
+function ProjectList({ projects }) {
+  const [open, setOpen] = useState(0);
+  const anchor = useRef(null);
+
+  // Keep the header you clicked where it was, even as the one above it closes.
+  useLayoutEffect(() => {
+    if (!anchor.current) return;
+    const { el, top } = anchor.current;
+    anchor.current = null;
+    window.scrollBy(0, el.getBoundingClientRect().top - top);
+  }, [open]);
+
+  const toggle = (i, el) => {
+    anchor.current = { el, top: el.getBoundingClientRect().top };
+    setOpen((o) => (o === i ? null : i));
+  };
+
+  return (
+    <div className="flex flex-col">
+      {projects.map((p, i) => {
+        const expanded = open === i;
+        const panel = `project-${i}-panel`;
+        return (
+          <div
+            key={p.href}
+            data-project
+            className={`grid grid-cols-[22px_1fr] gap-3.5 py-[18px] ${i ? 'border-t border-border-subtle' : ''}`}
+          >
+            <span className="font-mono text-base font-semibold text-highlight leading-none pt-[5px] flex justify-center">
+              /
+            </span>
+            <div>
+              <h3 className="font-sans font-black text-xl leading-[1.6rem] text-ink mb-2 flex items-baseline gap-3">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={panel}
+                  onClick={(e) => toggle(i, e.currentTarget)}
+                  className="flex items-baseline gap-3 cursor-pointer text-left bg-transparent border-none p-0 font-sans font-black text-xl leading-[1.6rem] text-ink"
+                >
+                  <span className="link-highlight">{p.name}</span>
+                  <span aria-hidden="true" className="text-lg font-normal">{expanded ? '−' : '+'}</span>
+                </button>
+                <a
+                  href={p.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${p.name}`}
+                  className="text-base font-normal"
+                >
+                  ↗
+                </a>
+              </h3>
+              <p className="mb-2.5">{p.desc}</p>
+              <div id={panel} hidden={!expanded}>
+                {expanded && p.story && <ProjectMockup story={p.story} href={p.href} />}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -54,42 +145,7 @@ export default function HomePage() {
           </SectionRow>
 
           <ExpandableSection title="Projects">
-            <div className="flex flex-col">
-              {[
-                {
-                  name: "Cardiogram",
-                  desc: 'Real-time telemetry, visualization, and analysis of Formula One races.',
-                  href: 'https://car-diogram.vercel.app/',
-                },
-                {
-                  name: "Elder Dragon Actuary",
-                  desc: 'Statistics and logs for your Commander games.',
-                  href: 'https://gocommando.vercel.app/',
-                },
-                {
-                  name: 'Scrycast',
-                  desc: 'Search Scryfall and your personal MTG collection inside Raycast.',
-                  href: 'https://www.raycast.com/aayushpi/scrycast',
-                },
-              ].map((p, i) => (
-                <div
-                  key={p.href}
-                  className={`grid grid-cols-[22px_1fr] gap-3.5 py-[18px] ${i ? 'border-t border-border-subtle' : ''}`}
-                >
-                  <span className="font-mono text-base font-semibold text-highlight leading-none pt-[5px] flex justify-center">
-                    /
-                  </span>
-                  <div>
-                    <h3 className="font-sans font-black text-xl leading-[1.6rem] text-ink mb-2">
-                      <a href={p.href} target="_blank" rel="noopener noreferrer">
-                        {p.name} ↗
-                      </a>
-                    </h3>
-                    <p className="mb-2.5">{p.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ProjectList projects={PROJECTS} />
           </ExpandableSection>
 
           <ExpandableSection title="Work">
